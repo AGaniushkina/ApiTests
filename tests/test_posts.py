@@ -7,7 +7,7 @@ from config.config import Config
 
 logger = logging.getLogger(__name__)
 
-@allure.suite("Тестирование Постов (Posts) — JSONPlaceholder")
+@allure.suite("Тестирование Постов (posts)")
 class TestJsonPlaceholderPosts:
 
     @pytest.fixture(autouse=True)
@@ -21,9 +21,9 @@ class TestJsonPlaceholderPosts:
         assert response.status_code == 200
         posts = response.json()
         assert isinstance(posts, list)
-        assert len(posts) > 0  # проверяем, что список не пустой
+        assert len(posts) > 0
 
-    @allure.title("GET: Получение постов с фильтром по userId")
+    @allure.title("GET: Получение постов с фильтрацией по userId")
     @pytest.mark.parametrize("user_id", [1, 2])
     def test_get_posts_by_user_id(self, user_id):
         response = self.session.get(f"{self.base_url}/posts?userId={user_id}")
@@ -31,7 +31,7 @@ class TestJsonPlaceholderPosts:
         posts = response.json()
 
         assert isinstance(posts, list)
-        if posts:  # если есть посты
+        if posts:
             for post in posts:
                 assert post["userId"] == user_id
                 assert "title" in post
@@ -40,8 +40,8 @@ class TestJsonPlaceholderPosts:
     @allure.title("POST: Создание нового поста")
     def test_create_post(self):
         payload = {
-            "title": "New Post Title 1",
-            "body": "This is the content of the new post 1...",
+            "title": "New Hello world Title",
+            "body": "This is the new hello_world post...",
             "userId": 1
         }
         response = self.session.post(f"{self.base_url}/posts", json=payload)
@@ -84,7 +84,7 @@ class TestJsonPlaceholderPosts:
         assert response.status_code == 200
         updated_post = response.json()
 
-        # JSONPlaceholder просто возвращает переданный объект
+        # сайт просто возвращает переданный объект
         for key, value in payload.items():
             assert updated_post[key] == value
 
@@ -92,7 +92,6 @@ class TestJsonPlaceholderPosts:
     @pytest.mark.parametrize("post_id", [23])
     def test_delete_post(self, post_id):
         response = self.session.delete(f"{self.base_url}/posts/{post_id}")
-        # JSONPlaceholder всегда возвращает 200 для DELETE
+        # сайт всегда возвращает 200 для DELETE
         assert response.status_code == 200
-        # Тело ответа обычно пустое или пустой JSON
         assert not response.content or response.json() == {}

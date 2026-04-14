@@ -44,9 +44,9 @@ class TestComments:
     @allure.title("POST: Создание нового комментария")
     def test_create_comment(self):
         payload = {
-            "name": "Example",
+            "name": "New comment",
             "email": f"test_{random.randint(1, 999)}@example.com",
-            "body": "Example comment body",
+            "body": "Hello, world!",
             "postId": 1
         }
         response = self.service.create(payload)
@@ -66,7 +66,7 @@ class TestComments:
             "id": comment_id,
             "name": "Updated Name",
             "email": "updated@example.com",
-            "body": "Updated comment body content",
+            "body": "hello_world!?",
             "postId": 1
         }
         response = self.service.update(comment_id, payload)

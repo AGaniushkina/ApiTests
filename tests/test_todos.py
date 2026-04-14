@@ -8,7 +8,7 @@ from config.config import Config
 
 logger = logging.getLogger(__name__)
 
-@allure.suite("Тестирование Задач (Todos) — JSONPlaceholder")
+@allure.suite("Тестирование Задач (Todos)")
 class TestJsonPlaceholderTodos:
 
     @pytest.fixture(autouse=True)
@@ -22,7 +22,7 @@ class TestJsonPlaceholderTodos:
         assert response.status_code == 200
         todos = response.json()
         assert isinstance(todos, list)
-        assert len(todos) > 0  # проверяем, что список не пустой
+        assert len(todos) > 0
 
     @allure.title("GET: Получение задач с фильтрацией по userId и статусу completed")
     @pytest.mark.parametrize("user_id,completed", [(1, True), (2, False)])
@@ -36,7 +36,7 @@ class TestJsonPlaceholderTodos:
         filtered_todos = response.json()
 
         assert isinstance(filtered_todos, list)
-        if filtered_todos:  # если есть задачи
+        if filtered_todos:
             for todo in filtered_todos:
                 assert todo["userId"] == user_id
                 assert todo["completed"] is completed
@@ -65,14 +65,12 @@ class TestJsonPlaceholderTodos:
         response = self.session.post(f"{self.base_url}/todos", json=payload)
         logger.info(response.json())
 
-        assert response.status_code == 201  # JSONPlaceholder возвращает 201 для POST
+        assert response.status_code == 201  # сайт возвращает 201 для POST
         created_todo = response.json()
 
-        # Проверяем, что возвращённые данные соответствуют отправленным
         for key, value in payload.items():
             assert created_todo[key] == value
 
-        # В ответе должен быть ID (но он не сохраняется на сервере)
         assert "id" in created_todo
 
     @allure.title("PUT: Полное обновление задачи")
@@ -90,7 +88,7 @@ class TestJsonPlaceholderTodos:
         assert response.status_code == 200
         updated_todo = response.json()
 
-        # JSONPlaceholder просто возвращает переданный объект
+        # сайт возвращает переданный объект
         for key, value in payload.items():
             assert updated_todo[key] == value
 
@@ -98,7 +96,5 @@ class TestJsonPlaceholderTodos:
     @pytest.mark.parametrize("todo_id", [1, 32])
     def test_delete_todo(self, todo_id):
         response = self.session.delete(f"{self.base_url}/todos/{todo_id}")
-        # JSONPlaceholder всегда возвращает 200 для DELETE
         assert response.status_code == 200
-        # Тело ответа обычно пустое или пустой JSON
         assert not response.content or response.json() == {}

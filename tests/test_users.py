@@ -7,7 +7,7 @@ from config.config import Config
 
 logger = logging.getLogger(__name__)
 
-@allure.suite("Тестирование API JSONPlaceholder (Users)")
+@allure.suite("Тестирование API (Users)")
 class TestJsonPlaceholderUsers:
 
     @pytest.fixture(autouse=True)
@@ -33,9 +33,9 @@ class TestJsonPlaceholderUsers:
         assert "name" in user_data
         assert "email" in user_data
 
-    @allure.title("POST: Создание нового пользователя (не поддерживается JSONPlaceholder)")
+    @allure.title("POST: Создание нового пользователя")
     def test_create_user(self):
-        # JSONPlaceholder не сохраняет созданные ресурсы — возвращает переданный объект с ID
+        # сайт не сохраняет созданные ресурсы — возвращает переданный объект с ID
         payload = {
             "name": "Leanne Graham",
             "username": "Bret",
@@ -44,17 +44,15 @@ class TestJsonPlaceholderUsers:
         response = self.session.post(f"{self.base_url}/users", json=payload)
         logger.info(response.json())
 
-        assert response.status_code == 201  # JSONPlaceholder возвращает 201
+        assert response.status_code == 201  # сайт возвращает 201
         response_data = response.json()
 
-        # Проверяем, что возвращённые данные соответствуют отправленным
         for key, value in payload.items():
             assert response_data[key] == value
 
-        # В ответе должен быть ID (но он не сохраняется на сервере)
         assert "id" in response_data
 
-    @allure.title("PUT: Полное обновление пользователя с ID {user_id} (не сохраняется на сервере)")
+    @allure.title("PUT: Полное обновление пользователя с ID {user_id}")
     @pytest.mark.parametrize("user_id", [1])
     def test_update_user(self, user_id):
         payload = {
@@ -69,7 +67,6 @@ class TestJsonPlaceholderUsers:
         assert response.status_code == 200
         response_data = response.json()
 
-        # JSONPlaceholder просто возвращает переданный объект
         for key, value in payload.items():
             assert response_data[key] == value
 
@@ -77,7 +74,7 @@ class TestJsonPlaceholderUsers:
     @pytest.mark.parametrize("user_id", [1])
     def test_delete_user(self, user_id):
         response = self.session.delete(f"{self.base_url}/users/{user_id}")
-        # JSONPlaceholder всегда возвращает 200 для DELETE и пустой JSON-объект {}
+        # сайт всегда возвращает 200 для DELETE и пустой JSON-объект {}
         assert response.status_code == 200
         assert response.json() == {}
 
@@ -89,7 +86,7 @@ class TestJsonPlaceholderUsers:
         posts = response.json()
 
         assert isinstance(posts, list)
-        if posts:  # если есть посты
+        if posts:
             for post in posts:
                 assert post["userId"] == user_id
                 assert "title" in post
@@ -103,9 +100,9 @@ class TestJsonPlaceholderUsers:
         todos = response.json()
 
         assert isinstance(todos, list)
-        if todos:  # если есть задачи
+        if todos:
             for todo in todos:
                 assert todo["userId"] == user_id
                 assert "title" in todo
-                assert "completed" in todo  # поле статуса выполнения
+                assert "completed" in todo
 
